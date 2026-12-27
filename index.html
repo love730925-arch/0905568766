@@ -480,37 +480,37 @@
       document.getElementById('grandTotal').textContent = `$${grand}`;
     }
 
-    function validateCustomerInfo(isTakeout, name, phone) {
-      if (isTakeout) {
-        if (!name || name.length < 1) {
-          showToast('外帶請填寫訂購人稱呼');
-          document.getElementById('customerName').focus();
-          return false;
-        }
-        if (/^[0-9\s\W_]+$/.test(name)) {
-          showToast('請輸入有效的訂購人稱呼（勿填純數字或符號）');
-          document.getElementById('customerName').focus();
-          return false;
-        }
-        if (!/^09\d{8}$/.test(phone)) {
-          showToast('請輸入正確的 10 碼手機號碼（09 開頭）');
-          document.getElementById('customerPhone').focus();
-          return false;
-        }
-        if (/^09(\d)\1{7}$/.test(phone) || phone === '0912345678') {
-          showToast('請輸入真實可用的手機號碼');
-          document.getElementById('customerPhone').focus();
-          return false;
-        }
-      } else {
-        if (phone && !/^09\d{8}$/.test(phone)) {
-          showToast('手機號碼格式不正確（需為 09 開頭共 10 碼）');
-          document.getElementById('customerPhone').focus();
-          return false;
-        }
-      }
-      return true;
+function validateCustomerInfo(isTakeout, name, phone) {
+  if (isTakeout) {
+    if (!name || name.length < 1) {
+      showToast('外帶請填寫訂購人稱呼');
+      document.getElementById('customerName').focus();
+      return false;
     }
+    if (/^[^\u4e00-\u9fa5a-zA-Z]+$/.test(name)) {
+      showToast('請輸入有效的訂購人稱呼（勿填純數字或符號）');
+      document.getElementById('customerName').focus();
+      return false;
+    }
+    if (!/^09\d{8}$/.test(phone)) {
+      showToast('請輸入正確的 10 碼手機號碼（09 開頭）');
+      document.getElementById('customerPhone').focus();
+      return false;
+    }
+    if (/^09(\d)\1{7}$/.test(phone) || phone === '0912345678') {
+      showToast('請輸入真實可用的手機號碼');
+      document.getElementById('customerPhone').focus();
+      return false;
+    }
+  } else {
+    if (phone && !/^09\d{8}$/.test(phone)) {
+      showToast('手機號碼格式不正確（需為 09 開頭共 10 碼）');
+      document.getElementById('customerPhone').focus();
+      return false;
+    }
+  }
+  return true;
+}
 
     async function submitOrder() {
       const table = document.getElementById('tableSelect').value;
