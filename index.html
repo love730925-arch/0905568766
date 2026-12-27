@@ -1,1 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>侎薌魯肉飯｜線上點餐</title>
+  <style>
+    body { margin: 0; font-family: "Microsoft JhengHei", sans-serif; background: #fffbeb; color: #1c1917; padding-bottom: 100px; }
+    header { background: #78350f; color: #fff; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 10; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .card { background: #fff; border: 2px solid #e7e5e4; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .btn { width: 100%; padding: 12px; font-size: 18px; font-weight: 800; border: none; border-radius: 10px; background: #b45309; color: #fff; cursor: pointer; }
+    .panel { background: #fff; border: 2px solid #e7e5e4; border-radius: 14px; padding: 16px; margin-top: 14px; }
+    input, select { width: 100%; padding: 12px; font-size: 18px; border: 2px solid #d6d3d1; border-radius: 10px; box-sizing: border-box; margin-top: 6px; }
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #78350f; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 800; }
+    .go { padding: 10px 18px; font-size: 18px; font-weight: 900; border: none; border-radius: 10px; background: #facc15; color: #451a03; cursor: pointer; }
+    .cart-item { font-size: 16px; margin: 6px 0; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg.show { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 20px; }
+    .opt-btn { width: 100%; padding: 12px; margin: 6px 0; font-size: 18px; font-weight: 800; border: 2px solid #d6d3d1; border-radius: 10px; background: #fafaf9; cursor: pointer; }
+    .opt-btn.active { background: #fef3c7; border-color: #b45309; color: #78350f; }
+  </style>
+</head>
+<body>
+  <header><h1 style="margin:0;">侎薌魯肉飯｜線上點餐</h1></header>
+  <div class="wrap">
+    <div id="menu" class="grid"></div>
 
+    <div class="panel">
+      <div><strong>已選餐點</strong></div>
+      <div id="cartList" style="margin:8px 0 12px;">尚未選餐</div>
+
+      <div><strong>取餐方式</strong></div>
+      <select id="orderType" onchange="toggleFields()">
+        <option value="takeout">外帶</option>
+        <option value="dinein">內用</option>
+      </select>
+      <div id="dineinBox" style="display:none;">
+        <label>桌號（1～11）</label>
+        <select id="tableNo">
+          <option value="">請選擇</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          <option>7</option><option>8</option><option>9</option><option>10</option><option>11</option>
+        </select>
+      </div>
+      <div id="takeoutBox">
+        <label>姓名</label><input id="customerName" placeholder="請輸入姓名" />
+        <label>電話</label><input id="customerPhone" type="tel" placeholder="例如 0912345678" />
+      </div>
+      <button id="submitBtn" class="btn" style="background:#16a34a;margin-top:14px;" onclick="submitOrder()">送出訂單</button>
+      <div id="result" style="margin-top:12px;font-weight:800;"></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div>已選 <span id="cnt">0</span> 樣｜NT$ <span id="tot">0</span></div>
+    <button class="go" onclick="clearCart()">清空</button>
+  </div>
+
+  <div id="optModal" class="modal-bg" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div id="optTitle" style="font-size:22px;font-weight:900;margin-bottom:8px;"></div>
+      <div id="optButtons"></div>
+      <button class="btn" style="margin-top:12px;" onclick="confirmOption()">加入購物車</button>
+      <button class="btn" style="background:#a8a29e;margin-top:8px;" onclick="closeModal()">取消</button>
+    </div>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxWZZCpMdPmmKDo41dQKxjO0jkns3ek55hNfo_nOJa_JQBvBHpV8ytHDo2GytOYcEr6/exec";
+    const ITEMS = [
+      { name: "魯肉飯", price: 45, opts: ["魯汁少", "魯汁多", "正常"] },
+      { name: "荷包蛋", price: 15, opts: ["全熟", "半熟"] },
+      { name: "炒青菜", price: 55 },
+      { name: "香蔥雞腿", price: 90 },
+      { name: "馬鈴薯燉肉", price: 70 },
+      { name: "三層排骨", price: 70 }
+    ];
+
+    let cart = [];
+    let pendingItem = null;
+    let selectedOpt = "";
+
+    function renderMenu() {
+      document.getElementById("menu").innerHTML = ITEMS.map((it, idx) =>
+        `<div class="card"><div style="font-size:20px;font-weight:900;">${it.name}</div><div>NT$ ${it.price}</div><button class="btn" onclick="onAddClick(${idx})">＋ 加入</button></div>`
+      ).join("");
+    }
+
+    function onAddClick(idx) {
+      const it = ITEMS[idx];
+      if (it.opts && it.opts.length) {
+        pendingItem = it;
+        selectedOpt = it.opts[0];
+        document.getElementById("optTitle").textContent = `${it.name}（請選口味）`;
+        renderOptButtons();
+        document.getElementById("optModal").classList.add("show");
+      } else {
+        pushCart(it, "");
+      }
+    }
+
+    function renderOptButtons() {
+      document.getElementById("optButtons").innerHTML = pendingItem.opts.map(opt =>
+        `<button type="button" class="opt-btn ${opt === selectedOpt ? "active" : ""}" onclick="pickOpt('${opt}')">${opt}</button>`
+      ).join("");
+    }
+
+    function pickOpt(opt) {
+      selectedOpt = opt;
+      renderOptButtons();
+    }
+
+    function closeModal() {
+      document.getElementById("optModal").classList.remove("show");
+      pendingItem = null;
+      selectedOpt = "";
+    }
+
+    function confirmOption() {
+      if (!pendingItem) return;
+      pushCart(pendingItem, selectedOpt);
+      closeModal();
+    }
+
+    function pushCart(it, option) {
+      const found = cart.find(x => x.name === it.name && x.option === option);
+      if (found) found.qty++;
+      else cart.push({ name: it.name, price: it.price, option, qty: 1 });
+      updateCartUI();
+    }
+
+    function clearCart() {
+      cart = [];
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById("cnt").textContent = cart.reduce((s, x) => s + x.qty, 0);
+      document.getElementById("tot").textContent = cart.reduce((s, x) => s + x.price * x.qty, 0);
+      document.getElementById("cartList").innerHTML = cart.length
+        ? cart.map(x => `<div class="cart-item">・${x.name}${x.option ? `（${x.option}）` : ""} x${x.qty}（NT$ ${x.price * x.qty}）</div>`).join("")
+        : "尚未選餐";
+    }
+
+    function toggleFields() {
+      const isDinein = document.getElementById("orderType").value === "dinein";
+      document.getElementById("dineinBox").style.display = isDinein ? "block" : "none";
+      document.getElementById("takeoutBox").style.display = isDinein ? "none" : "block";
+    }
+
+    async function submitOrder() {
+      if (!cart.length) return alert("請先選擇餐點");
+      const orderType = document.getElementById("orderType").value;
+      const tableNo = document.getElementById("tableNo").value;
+      const customerName = document.getElementById("customerName").value.trim();
+      const customerPhone = document.getElementById("customerPhone").value.trim();
+      if (orderType === "dinein" && !tableNo) return alert("請選擇桌號");
+      if (orderType === "takeout" && (!customerName || !customerPhone)) return alert("外帶請填寫姓名與電話");
+      const total = cart.reduce((s, x) => s + x.price * x.qty, 0);
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true; btn.textContent = "送出中...";
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ orderType, tableNo, customerName, customerPhone, items: cart, total })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "送單失敗");
+        document.getElementById("result").textContent = `送單成功！取餐號 ${data.pickupNo}（${data.orderId}）`;
+        clearCart();
+      } catch (err) {
+        alert("送單失敗：" + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "送出訂單";
+      }
+    }
+
+    renderMenu();
+    updateCartUI();
+  </script>
+</body>
+</html>
