@@ -562,27 +562,27 @@
       document.getElementById('grandTotal').textContent = `$${grand}`;
     }
 
-    function validateCustomerInfo(isTakeout, name, phone) {
-      const cleanPhone = phone.replace(/[\s-]/g, '');
-      if (isTakeout) {
-        if (!name) {
-          alert('外帶請填寫訂購人稱呼（例如：王先生、林小姐）');
-          document.getElementById('customerName').focus();
-          return false;
-        }
-        if (/^\d+$/.test(name)) {
-          alert('訂購人稱呼不能只填數字，請輸入姓名或稱呼');
-          document.getElementById('customerName').focus();
-          return false;
-        }
-        if (!cleanPhone || cleanPhone.length < 7) {
-          alert('外帶請填寫聯絡電話');
-          document.getElementById('customerPhone').focus();
-          return false;
-        }
-      }
-      return true;
+function validateCustomerInfo(isTakeout, name, phone) {
+  const cleanPhone = (phone || '').replace(/[\s-]/g, '');
+  if (isTakeout) {
+    if (!name || !name.trim()) {
+      alert('外帶請填寫訂購人稱呼（例如：陳先生、林小姐）');
+      document.getElementById('customerName').focus();
+      return false;
     }
+    if (/^\d+$/.test(name.trim())) {
+      alert('訂購人稱呼不能只填數字，請輸入姓名或稱呼');
+      document.getElementById('customerName').focus();
+      return false;
+    }
+    if (!cleanPhone || cleanPhone.length < 7) {
+      alert('外帶請填寫聯絡電話');
+      document.getElementById('customerPhone').focus();
+      return false;
+    }
+  }
+  return true;
+}
 
     async function submitOrder() {
       const table = document.getElementById('tableSelect').value;
