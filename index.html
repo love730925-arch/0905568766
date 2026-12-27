@@ -400,3 +400,350 @@
           </div>
 
           <div class="opt-grid">
+            <div class="form-group">
+              <label for="customerName">👤 訂購人稱呼 <span id="nameReq" class="req-tag" style="display:none;">*必填</span></label>
+              <input type="text" id="customerName" class="form-control" maxlength="12" placeholder="例：王小姐" />
+            </div>
+            <div class="form-group">
+              <label for="customerPhone">📱 手機號碼 <span id="phoneReq" class="req-tag" style="display:none;">*必填</span></label>
+              <input type="tel" id="customerPhone" class="form-control" maxlength="10" inputmode="numeric" placeholder="例：0912345678" />
+            </div>
+          </div>
+
+          <div class="opt-grid">
+            <div class="form-group">
+              <label for="eggSelect">🍳 荷包蛋熟度</label>
+              <select id="eggSelect" class="form-control">
+                <option value="">不指定 / 正常</option>
+                <option value="蛋半熟">蛋半熟</option>
+                <option value="蛋全熟">蛋全熟</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sauceSelect">🥣 魯汁份量</label>
+              <select id="sauceSelect" class="form-control">
+                <option value="">正常</option>
+                <option value="魯汁少">魯汁少</option>
+                <option value="魯汁多">魯汁多</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="customNote">📝 其他備註（選填）</label>
+            <input type="text" id="customNote" class="form-control" placeholder="例如：不要香菜、辣椒另外包" />
+          </div>
+        </div>
+
+        <div class="total-banner">
+          <span>應付總金額（櫃檯結帳）</span>
+          <span id="grandTotal">$0</span>
+        </div>
+
+        <button type="button" id="submitOrderBtn" class="btn-block btn-submit" onclick="submitOrder()">🚀 確認送出訂單</button>
+        <button type="button" class="btn-block btn-wood" onclick="goStep(1)">◀ 返回修改餐點</button>
+      </div>
+    </section>
+
+    <section id="step-3" class="step-panel">
+      <div class="card-panel">
+        <div class="ticket-box">
+          <div style="font-size:1.35rem;font-weight:900;color:#166534;">✅ 訂單已送至廚房！</div>
+          <div style="font-size:1.05rem;margin-top:6px;color:#166534;">您的取餐號碼為：</div>
+          <div id="pickupNoDisplay" class="ticket-no">--</div>
+          <div id="orderIdDisplay" class="ticket-meta">訂單編號：尚未送單</div>
+          <div id="orderInfoDisplay" class="ticket-meta"></div>
+          <p style="margin-top:14px;font-size:1rem;color:#374151;font-weight:700;">
+            請截圖或記住取餐號碼，至櫃檯結帳與取餐。
+          </p>
+        </div>
+        <button type="button" class="btn-block btn-wood" style="margin-top:16px;" onclick="goStep(1)">🍜 繼續點下一筆</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbzUAfiSpJ7-iPit18Hbhlsv5S_zsdAMpvbsCkmJLQd9buWnCOS7B3yK-mwfPZRAGNux4A/exec';
+
+    const MENU_ITEMS = [
+      { id: 'combo-a', category: '組合', icon: '🍱', name: 'A餐：魯味餐', price: 95, badge: '超值組合', hot: false, desc: '侎薌魯肉飯 + 荷包蛋 + 魯味拼盤（內容固定恕不更換）。', driveId: '1Pdb1gQ99K1emO45jQOtoLLUoZvD_6B0a' },
+      { id: 'combo-b', category: '組合', icon: '🍱', name: 'B餐：貢丸湯餐', price: 95, badge: '超值組合', hot: false, desc: '侎薌魯肉飯 + 荷包蛋 + 貢丸蘿蔔湯（內容固定恕不更換）。', driveId: '1UYTXRADRz8gToD3F6y0pYVAnHAx6j3eE' },
+      { id: 'combo-c', category: '組合', icon: '🍱', name: 'C餐：燉肉餐', price: 125, badge: '招牌推薦', hot: true, desc: '侎薌魯肉飯 + 荷包蛋 + 馬鈴薯燉肉（內容固定恕不更換）。', driveId: '19NCsZuU2pNGz66WOTidiUSoCY9esX58I' },
+      { id: 'combo-d', category: '組合', icon: '🍱', name: 'D餐：雞腿餐', price: 145, badge: '每日限量', hot: false, desc: '侎薌魯肉飯 + 荷包蛋 + 香蔥雞腿（內容固定恕不更換）。', driveId: '1fJWsXOtZl4TIOpAJC3VIET46obxeJbiq' },
+      { id: 'combo-e', category: '組合', icon: '🍱', name: 'E餐：魯排餐', price: 125, badge: '招牌推薦', hot: true, desc: '侎薌魯肉飯 + 荷包蛋 + 三工魯排（內容固定恕不更換）。', driveId: '14p-7bqNWwczpFEmgBkOgzrvPO5k4y1Qi' },
+      { id: 'lurou-rice', category: '單點', icon: '🍚', name: '侎薌魯肉飯', price: 45, badge: '鎮店招牌', hot: true, desc: '招牌古早味手切滷肉，嚴選台灣溫體豬肉細火燉煮。', driveId: '1CZ2kk8gpyBDWtJ9XJXCEE0dYZGQn93j8' },
+      { id: 'fried-egg', category: '單點', icon: '🍳', name: '荷包蛋', price: 15, badge: '', hot: false, desc: '金黃焦香現煎荷包蛋，搭配招牌魯肉飯最對味。', driveId: '1mXKmhoRPBh3FEUijIa1ZXw2JwtmdudxV' },
+      { id: 'stir-veggies', category: '單點', icon: '🥬', name: '炒青菜', price: 55, badge: 'A級嚴選', hot: false, desc: '當季綠色葉菜現點現炒，清甜爽脆。', driveId: '1PAPGWqUf3KnCQ0-3Kc5JNgzzkhmShPOl' },
+      { id: 'white-rice', category: '單點', icon: '🍚', name: '侎薌白米飯', price: 35, badge: '', hot: false, desc: '粒粒飽滿香甜白米飯。', driveId: '1Z7dz4ruvgxLcb_8X3U_ca43R5W2sgYUk' },
+      { id: 'scallion-chicken', category: '肉品', icon: '🍗', name: '香蔥雞腿', price: 90, badge: '每日限量', hot: false, desc: '去骨雞腿9兩重，溫火蒸煮鎖住肉汁，佐特製香蔥醬。', driveId: '1q39kfMWbYY7nmril8GRFJRK6uSZUEyjm' },
+      { id: 'potato-stew', category: '肉品', icon: '🥔', name: '馬鈴薯燉肉', price: 70, badge: '回購95%', hot: true, desc: '梅花肉細火燉煮軟嫩不柴，搭配綿密馬鈴薯入口即化。', driveId: '16-29CLaeoQpXsbq7t5CESzn5LmRvBLNy' },
+      { id: 'three-step-porkchop', category: '肉品', icon: '🥩', name: '三工魯排', price: 70, badge: '炸・魯・泡', hot: true, desc: '一炸鎖汁、二魯入味、三泡軟嫩，滿滿肉汁與醬香。', driveId: '1jv-WDvc8ebgse9d_WLj-ltkV1YjQ0Pne' },
+      { id: 'braised-platter', category: '小菜', icon: '🍢', name: '魯味拼盤', price: 40, badge: '家鄉味', hot: false, desc: '以豆乾類為主隨機切三款魯味。', driveId: '1qzIs2_Vxe-Rlcxt1uKWbQTZ-7Q4_-fXb' },
+      { id: 'shredded-chicken', category: '小菜', icon: '🥗', name: '涼拌手撕雞', price: 60, badge: '清爽開胃', hot: false, desc: '雞柳與雞胸肉細緻手撕，家常調味爽口解膩。', driveId: '1Q8RxxrY2pIhw4AVOB5Q68xkPRv_yWXFf' },
+      { id: 'cucumber-salad', category: '小菜', icon: '🥒', name: '涼拌小黃瓜', price: 45, badge: '', hot: false, desc: '溫室小黃瓜佐黑白芝麻，清脆爽口。', driveId: '1lejh9IJNhhRlO5O1PTbiWL6wWRYaxpOy' },
+      { id: 'preserved-bitter-melon', category: '小菜', icon: '🥬', name: '梅干苦瓜', price: 45, badge: '阿嬤古早味', hot: false, desc: '搭梅干菜燉煮回甘不苦澀。', driveId: '130FFOxqHhc1LGFqbBvGw4XuzH5k-y3Rl' },
+      { id: 'century-egg-tofu', category: '小菜', icon: '🥢', name: '皮蛋豆腐', price: 40, badge: '', hot: false, desc: '滑嫩豆腐搭配皮蛋、特製醬汁與柴魚片。', driveId: '1M54GmNvq4t-spZqzgJRuatlLhN78rHNF' },
+      { id: 'meatball-radish-soup', category: '湯品', icon: '🍲', name: '貢丸蘿蔔湯', price: 40, badge: '', hot: false, desc: '清甜白蘿蔔高湯搭配彈牙貢丸。', driveId: '1rL9MxQ6wD2TyArczlcZ-1EtU226J-c0B' },
+      { id: 'radish-soup', category: '湯品', icon: '🥣', name: '蘿蔔清湯', price: 35, badge: '', hot: false, desc: '每日熬煮甘甜白蘿蔔清湯。', driveId: '1AWZLpTVRGb52zdUplqv8wwXydxiIEO05' }
+    ];
+
+    let activeCat = '組合';
+    const qtyMap = {};
+    let addonVeggie = 0;
+    let addonChicken = 0;
+
+    function getImgSrc(id) { return `https://lh3.googleusercontent.com/d/${id}=w800`; }
+    function onImgFail(img) {
+      const id = img.dataset.id;
+      const step = parseInt(img.dataset.step || '0', 10);
+      if (step === 0 && id) {
+        img.dataset.step = '1';
+        img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
+      } else {
+        img.remove();
+      }
+    }
+
+    function goStep(step) {
+      document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('step-btn-' + step).classList.add('active');
+      document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('step-' + step).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function onTableChange() {
+      const isTakeout = document.getElementById('tableSelect').value === '外帶';
+      document.getElementById('nameReq').style.display = isTakeout ? 'inline' : 'none';
+      document.getElementById('phoneReq').style.display = isTakeout ? 'inline' : 'none';
+    }
+
+    function getComboCount() {
+      return MENU_ITEMS.filter(i => i.category === '組合').reduce((s, i) => s + (qtyMap[i.id] || 0), 0);
+    }
+
+    function renderMenu() {
+      const list = activeCat === 'ALL'
+        ? MENU_ITEMS
+        : MENU_ITEMS.filter(i => String(i.category).trim() === String(activeCat).trim());
+      const grid = document.getElementById('menuGrid');
+      if (!grid) return;
+
+      grid.innerHTML = list.map(item => {
+        const q = qtyMap[item.id] || 0;
+        const src = getImgSrc(item.driveId);
+        const tag = item.badge ? `<span class="dish-tag ${item.hot ? 'hot' : ''}">${item.badge}</span>` : '';
+        return `
+          <article class="dish-card">
+            <div>
+              <div class="img-box">
+                ${tag}
+                <div class="img-fallback-label"><div style="font-size:2rem;">${item.icon}</div><div>${item.name}</div></div>
+                <img src="${src}" data-id="${item.driveId}" data-step="0" referrerpolicy="no-referrer" onerror="onImgFail(this)" alt="${item.name}" />
+              </div>
+              <div class="dish-info">
+                <div class="dish-head">
+                  <span class="dish-title">${item.name}</span>
+                  <span class="dish-price">$${item.price}</span>
+                </div>
+                <p class="dish-desc">${item.desc}</p>
+              </div>
+            </div>
+            <div class="dish-foot">
+              <span style="font-size:0.9rem;color:var(--text-muted);font-weight:700;">${item.category}</span>
+              <div class="qty-box">
+                <button type="button" class="qty-btn" onclick="updateQty('${item.id}', -1)" ${q <= 0 ? 'disabled' : ''}>−</button>
+                <span class="qty-val">${q}</span>
+                <button type="button" class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function updateQty(id, delta) {
+      qtyMap[id] = Math.max(0, (qtyMap[id] || 0) + delta);
+      const combos = getComboCount();
+      if (addonVeggie > combos) addonVeggie = combos;
+      if (addonChicken > combos) addonChicken = combos;
+      renderMenu();
+      renderCalc();
+      if (delta > 0) showToast('已加入餐點');
+    }
+
+    function updateAddon(type, delta) {
+      const max = getComboCount();
+      if (type === 'v') addonVeggie = Math.min(max, Math.max(0, addonVeggie + delta));
+      else addonChicken = Math.min(max, Math.max(0, addonChicken + delta));
+      renderCalc();
+    }
+
+    function renderCalc() {
+      const selected = MENU_ITEMS.filter(i => (qtyMap[i.id] || 0) > 0);
+      let baseSum = 0, totalCount = 0;
+
+      document.getElementById('summaryList').innerHTML = selected.length === 0
+        ? '<div style="padding:10px 0;color:var(--text-muted);font-weight:700;">尚未選擇餐點，請先回到「1. 點餐」。</div>'
+        : selected.map(i => {
+            const q = qtyMap[i.id]; totalCount += q;
+            const sub = i.price * q; baseSum += sub;
+            return `<div class="summary-row"><span>${i.name} × ${q}</span><span>$${sub}</span></div>`;
+          }).join('');
+
+      const combos = getComboCount();
+      document.getElementById('addonSection').innerHTML = combos > 0 ? `
+        <div class="addon-panel">
+          <div style="font-weight:800;margin-bottom:6px;">🎁 組合餐加購（上限 ${combos} 份）</div>
+          <div class="addon-row">
+            <span>炒青菜 (+$50)</span>
+            <div class="qty-box">
+              <button type="button" class="qty-btn" onclick="updateAddon('v', -1)" ${addonVeggie <= 0 ? 'disabled' : ''}>−</button>
+              <span class="qty-val">${addonVeggie}</span>
+              <button type="button" class="qty-btn" onclick="updateAddon('v', 1)" ${addonVeggie >= combos ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+          <div class="addon-row">
+            <span>手撕雞 (+$55)</span>
+            <div class="qty-box">
+              <button type="button" class="qty-btn" onclick="updateAddon('c', -1)" ${addonChicken <= 0 ? 'disabled' : ''}>−</button>
+              <span class="qty-val">${addonChicken}</span>
+              <button type="button" class="qty-btn" onclick="updateAddon('c', 1)" ${addonChicken >= combos ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+        </div>` : '';
+
+      totalCount += addonVeggie + addonChicken;
+      const grand = baseSum + addonVeggie * 50 + addonChicken * 55;
+      document.getElementById('navCount').textContent = totalCount;
+      document.getElementById('bottomCount').textContent = totalCount;
+      document.getElementById('bottomTotal').textContent = grand;
+      document.getElementById('cartBadge').textContent = totalCount + ' 份';
+      document.getElementById('grandTotal').textContent = '$' + grand;
+    }
+
+    function validateCustomerInfo(isTakeout, name, phone) {
+      if (isTakeout) {
+        if (!name || name.length < 1) {
+          showToast('外帶請填寫訂購人稱呼');
+          document.getElementById('customerName').focus();
+          return false;
+        }
+        if (/^[^\u4e00-\u9fa5a-zA-Z]+$/.test(name)) {
+          showToast('請輸入有效的訂購人稱呼（勿填純數字或符號）');
+          document.getElementById('customerName').focus();
+          return false;
+        }
+        if (!/^09\d{8}$/.test(phone)) {
+          showToast('請輸入正確的 10 碼手機號碼（09 開頭）');
+          document.getElementById('customerPhone').focus();
+          return false;
+        }
+      } else if (phone && !/^09\d{8}$/.test(phone)) {
+        showToast('手機號碼格式不正確（需為 09 開頭共 10 碼）');
+        document.getElementById('customerPhone').focus();
+        return false;
+      }
+      return true;
+    }
+
+    async function submitOrder() {
+      const table = document.getElementById('tableSelect').value;
+      const rawName = document.getElementById('customerName').value.trim();
+      const rawPhone = document.getElementById('customerPhone').value.replace(/[\s-]/g, '');
+      const lines = [];
+      let sum = 0;
+
+      MENU_ITEMS.forEach(i => {
+        const q = qtyMap[i.id] || 0;
+        if (q > 0) { sum += i.price * q; lines.push(`${i.name} × ${q}`); }
+      });
+      if (addonVeggie > 0) { sum += addonVeggie * 50; lines.push(`組合加購-炒青菜 × ${addonVeggie}`); }
+      if (addonChicken > 0) { sum += addonChicken * 55; lines.push(`組合加購-手撕雞 × ${addonChicken}`); }
+
+      if (lines.length === 0) { showToast('請先選擇餐點'); goStep(1); return; }
+      if (!table) { showToast('請先選擇桌號或外帶'); document.getElementById('tableSelect').focus(); return; }
+      if (!validateCustomerInfo(table === '外帶', rawName, rawPhone)) return;
+
+      const notes = [];
+      const egg = document.getElementById('eggSelect').value;
+      const sauce = document.getElementById('sauceSelect').value;
+      const custom = document.getElementById('customNote').value.trim();
+      if (egg) notes.push(egg);
+      if (sauce) notes.push(sauce);
+      if (custom) notes.push(custom);
+
+      const payload = {
+        table,
+        customerName: rawName || '內用顧客',
+        customerPhone: rawPhone || '',
+        summary: lines.join('\n'),
+        note: notes.length > 0 ? notes.join(' / ') : '無',
+        total: sum
+      };
+
+      const btn = document.getElementById('submitOrderBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ 傳送中...';
+
+      try {
+        await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        await new Promise(r => setTimeout(r, 1000));
+        let ticketNo = '已送單';
+        let orderId = '請依櫃檯叫號';
+        try {
+          const res = await fetch(`${GAS_URL}?action=latestPickup&table=${encodeURIComponent(table)}`);
+          const info = await res.json();
+          if (info && info.pickupNo) ticketNo = info.pickupNo;
+          if (info && info.orderId) orderId = info.orderId;
+        } catch (e) {}
+
+        Object.keys(qtyMap).forEach(k => delete qtyMap[k]);
+        addonVeggie = 0; addonChicken = 0;
+        document.getElementById('eggSelect').value = '';
+        document.getElementById('sauceSelect').value = '';
+        document.getElementById('customNote').value = '';
+        renderMenu();
+        renderCalc();
+
+        document.getElementById('pickupNoDisplay').textContent = ticketNo;
+        document.getElementById('orderIdDisplay').textContent = '訂單編號：' + orderId;
+        document.getElementById('orderInfoDisplay').textContent = `${table}｜$${sum}`;
+        goStep(3);
+      } catch (err) {
+        showToast('❌ 送單失敗，請洽詢櫃檯');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 確認送出訂單';
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    document.querySelectorAll('.cat-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        activeCat = b.dataset.cat;
+        renderMenu();
+      });
+    });
+
+    renderMenu();
+    renderCalc();
+    onTableChange();
+  </script>
+</body>
+</html>
