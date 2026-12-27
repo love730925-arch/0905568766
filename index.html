@@ -4,21 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <title>侎薌魯肉飯｜桃園大園職人手切魯肉飯線上點餐</title>
+  <title>侎薌魯肉飯｜桃園大園線上點餐</title>
   <style>
     :root {
       --bg-paper: #FAF6F0;
       --bg-card: #FFFDF9;
       --bg-warm: #F3ECE1;
-      --wood-dark: #5C3A21;
+      --wood-dark: #4A2C16;
       --soy-brown: #8B4513;
       --amber-gold: #D97706;
       --amber-light: #FEF3C7;
-      --text-main: #2B1A0E;
-      --text-muted: #6B5342;
+      --text-main: #24150A;
+      --text-muted: #5C4636;
       --border-soft: #E5D9C5;
-      --radius-md: 12px;
-      --radius-lg: 16px;
+      --green: #16A34A;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,110 +25,314 @@
       width: 100%;
       overflow-x: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background-color: var(--bg-paper);
+      background: var(--bg-paper);
       color: var(--text-main);
+      font-size: 17px;
       line-height: 1.5;
     }
-    a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; border: none; }
 
-    .topbar { background: #FFFDF9; border-bottom: 1px solid var(--border-soft); padding: 10px 14px; }
-    .topbar-row { max-width: 1060px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-seal { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, var(--wood-dark), var(--soy-brown)); color: #FFFDF9; display: grid; place-items: center; font-weight: 900; font-size: 16px; }
-    .brand-title { font-weight: 900; font-size: 1.06rem; color: var(--wood-dark); }
-    .brand-sub { font-size: 0.72rem; color: var(--text-muted); }
-    .cta-row { display: flex; align-items: center; gap: 6px; }
-    .btn-call { background: var(--soy-brown); color: #FFFDF9; padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
-    .btn-copy { background: var(--amber-light); color: var(--wood-dark); border: 1px solid #F3C677; padding: 7px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .topbar {
+      background: #FFFDF9;
+      border-bottom: 2px solid var(--border-soft);
+      padding: 12px 14px;
+    }
+    .topbar-row {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-title { font-weight: 900; font-size: 1.35rem; color: var(--wood-dark); }
+    .brand-sub { font-size: 0.9rem; color: var(--text-muted); }
+    .btn-call {
+      background: var(--soy-brown);
+      color: #FFFDF9;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
 
-    .main-tabs { max-width: 1060px; margin: 10px auto 0; padding: 0 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .main-tab-btn { background: var(--bg-card); color: var(--wood-dark); border: 1px solid var(--border-soft); padding: 9px 4px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; text-align: center; }
-    .main-tab-btn.active { background: var(--wood-dark); color: #FFFDF9; border-color: var(--wood-dark); }
-    .main-tab-btn.cart-tab-highlight { border-color: #16A34A; color: #15803D; }
-    .main-tab-btn.cart-tab-highlight.active { background: #16A34A; color: #FFFDF9; }
+    /* 1.點餐 -> 2.結帳 -> 3.取得取餐號 步驟列 */
+    .step-nav {
+      max-width: 900px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .step-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 2px solid var(--border-soft);
+      padding: 11px 6px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .step-btn.active {
+      background: var(--wood-dark);
+      color: #FFFDF9;
+      border-color: var(--wood-dark);
+    }
+    .step-btn.done-step.active {
+      background: var(--green);
+      border-color: var(--green);
+    }
 
-    .container { max-width: 1060px; margin: 10px auto 0; padding: 0 14px 20px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .container { max-width: 900px; margin: 12px auto 0; padding: 0 14px 36px; }
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
 
-    .hero-banner { background: linear-gradient(135deg, #4B2C16, #7C3D12); color: #FFFDF9; border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 10px; }
-    .hero-badge { display: inline-block; background: var(--amber-gold); color: #FFFDF9; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-bottom: 4px; }
-    .hero-banner h1 { font-size: 1.1rem; line-height: 1.35; margin-bottom: 3px; }
-    .hero-banner p { font-size: 0.78rem; color: #F7EFE4; }
-
-    .cat-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .cat-btn { background: var(--bg-card); color: var(--wood-dark); border: 1px solid var(--border-soft); padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .cat-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .cat-btn {
+      background: var(--bg-card);
+      color: var(--wood-dark);
+      border: 2px solid var(--border-soft);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
     .cat-btn.active { background: var(--amber-gold); color: #FFFDF9; border-color: var(--amber-gold); }
-    .rule-note { background: var(--amber-light); border: 1px solid #F2C97D; border-radius: 10px; padding: 7px 11px; font-size: 0.75rem; color: var(--wood-dark); margin-bottom: 10px; }
 
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-    @media (max-width: 600px) { .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
-    .dish-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
-    .img-box { position: relative; width: 100%; aspect-ratio: 4 / 3; background: linear-gradient(135deg, #EFE5D5, #E4D4BC); overflow: hidden; cursor: zoom-in; display: flex; align-items: center; justify-content: center; }
+    .rule-note {
+      background: var(--amber-light);
+      border: 1.5px solid #F2C97D;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      color: var(--wood-dark);
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    /* 放大字體與圖片：手機單欄大圖、電腦雙欄 */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 680px) {
+      .menu-grid { grid-template-columns: 1fr; gap: 16px; }
+    }
+
+    .dish-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .img-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: linear-gradient(135deg, #EFE5D5, #E4D4BC);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     .img-box img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 2; }
-    .img-fallback-label { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px; color: var(--wood-dark); font-size: 0.76rem; font-weight: 700; }
-    .dish-tag { position: absolute; top: 6px; left: 6px; z-index: 3; background: rgba(92, 58, 33, 0.92); color: #FFFDF9; font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .img-fallback-label {
+      position: absolute; inset: 0; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--wood-dark); font-size: 1.1rem; font-weight: 800;
+    }
+    .dish-tag {
+      position: absolute; top: 10px; left: 10px; z-index: 3;
+      background: rgba(74, 44, 22, 0.92); color: #FFFDF9;
+      font-size: 0.85rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    }
     .dish-tag.hot { background: #B45309; }
-    .dish-info { padding: 8px 10px 6px; }
-    .dish-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-bottom: 3px; }
-    .dish-title { font-size: 0.9rem; font-weight: 800; color: var(--wood-dark); }
-    .dish-price { font-size: 0.9rem; font-weight: 900; color: var(--soy-brown); }
-    .dish-desc { font-size: 0.73rem; color: var(--text-muted); line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .dish-card.open .dish-desc { -webkit-line-clamp: unset; }
-    .expand-btn { background: none; color: var(--amber-gold); font-size: 0.72rem; font-weight: 700; margin-top: 2px; }
-    .dish-foot { padding: 0 10px 8px; display: flex; justify-content: space-between; align-items: center; }
-    .qty-box { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-warm); border: 1px solid var(--border-soft); border-radius: 999px; padding: 2px 6px; }
-    .qty-btn { width: 22px; height: 22px; border-radius: 50%; background: #FFFDF9; color: var(--wood-dark); font-weight: 900; border: 1px solid var(--border-soft); }
+
+    .dish-info { padding: 14px 14px 8px; }
+    .dish-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .dish-title { font-size: 1.32rem; font-weight: 900; color: var(--wood-dark); }
+    .dish-price { font-size: 1.35rem; font-weight: 900; color: var(--soy-brown); }
+    .dish-desc { font-size: 0.98rem; color: var(--text-muted); line-height: 1.5; }
+
+    .dish-foot {
+      padding: 8px 14px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-warm);
+      border: 2px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #FFFDF9;
+      color: var(--wood-dark);
+      font-size: 1.35rem;
+      font-weight: 900;
+      border: 2px solid var(--border-soft);
+    }
     .qty-btn:disabled { opacity: 0.35; }
-    .qty-val { font-size: 0.84rem; font-weight: 700; min-width: 14px; text-align: center; }
+    .qty-val { font-size: 1.2rem; font-weight: 900; min-width: 22px; text-align: center; }
 
-    .pager-bar { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; font-size: 0.82rem; font-weight: 700; color: var(--wood-dark); }
-    .pager-btn { background: var(--bg-card); border: 1px solid var(--border-soft); color: var(--wood-dark); padding: 5px 12px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; }
-    .pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .bottom-cta {
+      position: sticky;
+      bottom: 10px;
+      margin-top: 18px;
+      z-index: 20;
+    }
+    .btn-next {
+      width: 100%;
+      background: var(--green);
+      color: #FFFDF9;
+      padding: 15px;
+      border-radius: 14px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    }
 
-    .goto-cart-bar { margin-top: 14px; }
-    .btn-goto-cart { width: 100%; background: #16A34A; color: #FFFDF9; padding: 12px; border-radius: 12px; font-size: 0.96rem; font-weight: 800; text-align: center; }
+    /* 結帳與取得取餐號卡片 */
+    .card-panel {
+      background: var(--bg-card);
+      border: 2px solid #E5C99B;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .panel-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--wood-dark);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--bg-warm);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .addon-panel {
+      background: #FFF8EB;
+      border: 1.5px solid #F2C97D;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 1rem;
+    }
+    .addon-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+    }
+    .order-form-box {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+      display: grid;
+      gap: 12px;
+    }
+    .form-group label { display: block; font-size: 1.02rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 6px; }
+    .req-tag { color: #DC2626; }
+    .form-control {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 2px solid #D6C3A5;
+      background: #FFF;
+      font-size: 1.08rem;
+      color: var(--text-main);
+    }
+    .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .opt-grid { grid-template-columns: 1fr; } }
 
-    .calc-section { background: var(--bg-card); border: 2px solid #E5C99B; border-radius: var(--radius-lg); padding: 14px; }
-    .panel-title { font-size: 1rem; font-weight: 900; color: var(--wood-dark); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed var(--border-soft); display: flex; justify-content: space-between; align-items: center; }
-    .badge-pill { background: var(--amber-light); color: var(--wood-dark); border: 1px solid #F2C97D; font-size: 0.76rem; padding: 2px 9px; border-radius: 999px; }
-    .addon-panel { background: #FFF8EB; border: 1px solid #F2C97D; border-radius: 10px; padding: 9px 11px; margin: 8px 0; font-size: 0.8rem; }
-    .addon-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(217, 119, 6, 0.15); }
-    .addon-row:last-child { border-bottom: none; }
-    .summary-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--bg-warm); font-size: 0.84rem; }
+    .total-banner {
+      background: var(--bg-warm);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-weight: 900;
+      font-size: 1.35rem;
+      color: var(--soy-brown);
+    }
+    .btn-block {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .btn-submit { background: var(--green); color: #FFFDF9; }
+    .btn-submit:disabled { background: #9CA3AF; }
+    .btn-wood { background: #FFFDF9; color: var(--wood-dark); border: 2px solid var(--wood-dark); }
 
-    .order-form-box { background: var(--bg-paper); border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px; margin: 10px 0; display: grid; gap: 10px; }
-    .form-group label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 4px; }
-    .req-tag { color: #DC2626; font-weight: 900; }
-    .form-control { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #D6C3A5; background: #FFF; font-size: 0.88rem; color: var(--text-main); }
-    .takeout-customer-box { background: #FFF7ED; border: 1.5px solid #FB923C; border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
-    .takeout-hint { font-size: 0.74rem; color: #C2410C; font-weight: 700; }
-    .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .total-banner { background: var(--bg-warm); border-radius: 10px; padding: 10px 12px; margin: 10px 0; display: flex; justify-content: space-between; align-items: baseline; font-weight: 900; font-size: 1.12rem; color: var(--soy-brown); }
-    .calc-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-block { display: block; width: 100%; text-align: center; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; }
-    .btn-full { grid-column: 1 / -1; }
-    .btn-submit { background: #16A34A; color: #FFFDF9; font-size: 1rem; padding: 12px; }
-    .btn-submit:disabled { background: #9CA3AF; cursor: not-allowed; }
-    .btn-gold { background: var(--amber-gold); color: #FFFDF9; }
-    .btn-wood { background: #FFFDF9; color: var(--wood-dark); border: 1px solid var(--wood-dark); }
-
-    .order-success-box { display: none; background: #DCFCE7; border: 2px solid #16A34A; color: #166534; border-radius: 12px; padding: 14px; margin-bottom: 12px; text-align: center; }
-    .pickup-ticket-no { font-size: 2rem; font-weight: 900; color: #B45309; background: #FEF3C7; border: 2px dashed #D97706; border-radius: 10px; padding: 6px 16px; display: inline-block; margin: 6px 0; }
-
-    .card-panel { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); padding: 16px; }
-    .info-block { margin-bottom: 12px; font-size: 0.88rem; }
-    .info-block strong { color: var(--wood-dark); display: block; margin-bottom: 2px; }
-    .pillar-list { display: grid; gap: 8px; margin-top: 12px; }
-    .pillar-item { background: var(--bg-paper); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; font-size: 0.82rem; }
-    .footer-bar { text-align: center; font-size: 0.75rem; color: var(--text-muted); padding-top: 14px; }
-    .lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(20, 11, 5, 0.88); display: none; align-items: center; justify-content: center; padding: 14px; }
-    .lightbox.open { display: flex; }
-    .lightbox-box { max-width: 720px; width: 100%; background: #FFFDF9; border-radius: 12px; overflow: hidden; }
-    .lightbox-box img { width: 100%; max-height: 65vh; object-fit: contain; background: #1C1008; display: block; }
-    .lightbox-foot { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem; font-weight: 700; color: var(--wood-dark); }
-    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--wood-dark); color: #FFFDF9; padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; display: none; z-index: 300; }
+    /* 3. 取得取餐號專用大畫面 */
+    .ticket-box {
+      text-align: center;
+      padding: 24px 16px;
+      background: #F0FDF4;
+      border: 3px solid var(--green);
+      border-radius: 16px;
+    }
+    .ticket-no {
+      font-size: 3.6rem;
+      font-weight: 900;
+      color: #B45309;
+      background: #FEF3C7;
+      border: 3px dashed #D97706;
+      border-radius: 14px;
+      padding: 10px 28px;
+      display: inline-block;
+      margin: 14px 0;
+    }
+    .ticket-meta {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--wood-dark);
+      margin: 6px 0;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--wood-dark);
+      color: #FFFDF9;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 800;
+      display: none;
+      z-index: 300;
+    }
     .toast.show { display: block; }
   </style>
 </head>
@@ -137,34 +340,23 @@
 
   <header class="topbar">
     <div class="topbar-row">
-      <div class="brand">
-        <div class="brand-seal">侎</div>
-        <div>
-          <div class="brand-title">侎薌魯肉飯</div>
-          <div class="brand-sub">桃園大園｜手切溫體豬魯肉</div>
-        </div>
+      <div>
+        <div class="brand-title">侎薌魯肉飯｜線上點餐</div>
+        <div class="brand-sub">桃園市大園區中正二街37-3號</div>
       </div>
-      <div class="cta-row">
-        <a href="tel:0905568766" class="btn-call">📞 0905-568-766</a>
-        <button type="button" class="btn-copy" onclick="copyPhone()">複製電話</button>
-      </div>
+      <a href="tel:0905568766" class="btn-call">📞 0905-568-766</a>
     </div>
   </header>
 
-  <nav class="main-tabs" aria-label="網站主分頁">
-    <button type="button" id="nav-menu" class="main-tab-btn active" onclick="switchMainTab('menu')">🍜 菜單</button>
-    <button type="button" id="nav-cart" class="main-tab-btn cart-tab-highlight" onclick="switchMainTab('cart')">🛒 結帳 (<span id="navCartCount">0</span>)</button>
-    <button type="button" id="nav-store" class="main-tab-btn" onclick="switchMainTab('store')">📍 門市</button>
+  <nav class="step-nav" aria-label="點餐步驟">
+    <button type="button" id="step-btn-1" class="step-btn active" onclick="goStep(1)">1. 點餐</button>
+    <button type="button" id="step-btn-2" class="step-btn" onclick="goStep(2)">2. 結帳 (<span id="navCount">0</span>)</button>
+    <button type="button" id="step-btn-3" class="step-btn done-step" onclick="goStep(3)">3. 取得取餐號</button>
   </nav>
 
   <main class="container">
-    <section id="tab-menu" class="tab-panel active">
-      <div class="hero-banner">
-        <span class="hero-badge">✦ 桃園大園在地職人美食 ✦</span>
-        <h1>一碗手切職人魯肉，留住記憶裡的台灣好味道</h1>
-        <p>點選「+」加入餐點，選好後點上方或下方「結帳送單」。</p>
-      </div>
-
+    <!-- 步驟 1：點餐 -->
+    <section id="step-1" class="step-panel active">
       <div class="cat-bar">
         <button type="button" class="cat-btn active" data-cat="組合">🍱 組合餐 (5)</button>
         <button type="button" class="cat-btn" data-cat="單點">🍚 單點 (4)</button>
@@ -173,33 +365,22 @@
         <button type="button" class="cat-btn" data-cat="湯品">♨️ 湯品 (2)</button>
         <button type="button" class="cat-btn" data-cat="ALL">全部 (19)</button>
       </div>
-
-      <div class="rule-note">
-        <strong>📌 組合餐優惠：</strong>內容固定恕不更換；每 1 份組合餐最多加購 1 份炒青菜 (+$50)、1 份手撕雞 (+$55)。
-      </div>
-
+      <div class="rule-note">📌 組合餐內容固定；每 1 份組合餐可加購 1 份炒青菜 (+$50)、1 份手撕雞 (+$55)。</div>
       <div id="menuGrid" class="menu-grid"></div>
-      <div id="pagerBar" class="pager-bar"></div>
-
-      <div class="goto-cart-bar">
-        <button type="button" class="btn-goto-cart" onclick="switchMainTab('cart')">
-          🛒 前往結帳送單（已選 <span id="menuBottomCount">0</span> 份｜$<span id="menuBottomTotal">0</span>）→
+      <div class="bottom-cta">
+        <button type="button" class="btn-next" onclick="goStep(2)">
+          前往結帳（已選 <span id="bottomCount">0</span> 份｜$<span id="bottomTotal">0</span>）→
         </button>
       </div>
     </section>
 
-    <section id="tab-cart" class="tab-panel">
-      <div id="calcBox" class="calc-section">
+    <!-- 步驟 2：結帳 -->
+    <section id="step-2" class="step-panel">
+      <div class="card-panel">
         <h2 class="panel-title">
-          <span>🛒 點餐明細與送單</span>
-          <span class="badge-pill">已選 <span id="cartBadge">0</span> 份</span>
+          <span>2. 確認餐點與填寫資料</span>
+          <span id="cartBadge">0 份</span>
         </h2>
-
-        <div id="orderSuccessBox" class="order-success-box">
-          <div>✅ 訂單已成功送至廚房！您的取餐號碼為：</div>
-          <div id="pickupNoDisplay" class="pickup-ticket-no">#01</div>
-          <div style="font-size: 0.84rem;">請憑此號碼至櫃檯現金結帳與取餐，餐點現點現做請稍候。</div>
-        </div>
 
         <div id="summaryList"></div>
         <div id="addonSection"></div>
@@ -224,17 +405,14 @@
             </select>
           </div>
 
-          <div id="customerFieldsBox" class="takeout-customer-box">
-            <div class="takeout-hint" id="customerHintText">🛍️ 選擇「外帶」請務必填寫稱呼與台灣手機號碼（09 開頭共 10 碼），內用可免填。</div>
-            <div class="opt-grid">
-              <div class="form-group">
-                <label for="customerName">👤 訂購人稱呼 <span id="nameReqBadge" class="req-tag" style="display:none;">*必填</span></label>
-                <input type="text" id="customerName" class="form-control" maxlength="12" placeholder="例：陳先生 / 林小姐" />
-              </div>
-              <div class="form-group">
-                <label for="customerPhone">📱 手機號碼 <span id="phoneReqBadge" class="req-tag" style="display:none;">*必填</span></label>
-                <input type="tel" id="customerPhone" class="form-control" maxlength="10" inputmode="numeric" placeholder="例：0912345678" />
-              </div>
+          <div class="opt-grid">
+            <div class="form-group">
+              <label for="customerName">👤 訂購人稱呼 <span id="nameReq" class="req-tag" style="display:none;">*必填</span></label>
+              <input type="text" id="customerName" class="form-control" maxlength="12" placeholder="例：王小姐" />
+            </div>
+            <div class="form-group">
+              <label for="customerPhone">📱 手機號碼 <span id="phoneReq" class="req-tag" style="display:none;">*必填</span></label>
+              <input type="tel" id="customerPhone" class="form-control" maxlength="10" inputmode="numeric" placeholder="例：0912345678" />
             </div>
           </div>
 
@@ -259,7 +437,7 @@
 
           <div class="form-group">
             <label for="customNote">📝 其他備註（選填）</label>
-            <input type="text" id="customNote" class="form-control" placeholder="例如：辣椒另外包、不要香菜..." />
+            <input type="text" id="customNote" class="form-control" placeholder="例如：不要香菜、辣椒另外包" />
           </div>
         </div>
 
@@ -268,47 +446,28 @@
           <span id="grandTotal">$0</span>
         </div>
 
-        <div class="calc-btn-grid">
-          <button type="button" id="submitOrderBtn" class="btn-block btn-submit btn-full" onclick="submitOrder()">🚀 確認送出訂單</button>
-          <button type="button" class="btn-block btn-wood" onclick="switchMainTab('menu')">◀ 回菜單加點</button>
-          <button type="button" class="btn-block btn-wood" style="color: var(--text-muted); border-color: var(--border-soft);" onclick="clearCart()">🗑️ 清空重選</button>
-        </div>
+        <button type="button" id="submitOrderBtn" class="btn-block btn-submit" onclick="submitOrder()">🚀 確認送出訂單</button>
+        <button type="button" class="btn-block btn-wood" onclick="goStep(1)">◀ 返回修改餐點</button>
       </div>
     </section>
 
-    <section id="tab-store" class="tab-panel">
+    <!-- 步驟 3：取得取餐號 -->
+    <section id="step-3" class="step-panel">
       <div class="card-panel">
-        <h2 class="panel-title">📍 門市營業資訊與導航</h2>
-        <div class="info-block"><strong>門市地址</strong>337 桃園市大園區中正二街37-3號</div>
-        <div class="info-block"><strong>預約訂餐電話</strong>0905-568-766</div>
-        <div class="info-block">
-          <strong>營業時間</strong>
-          週一至週五：11:30 – 15:00、16:30 – 22:30<br />
-          週六、週日：11:30 – 21:00<br />
-          <span style="color: var(--amber-gold); font-size: 0.78rem; font-weight: 700;">※ 店休或特殊營業時間請以 Google 商家最新公告為準（如 2026 年 11 月每週六公休）</span>
+        <div class="ticket-box">
+          <div style="font-size:1.35rem;font-weight:900;color:#166534;">✅ 訂單已送至廚房！</div>
+          <div style="font-size:1.05rem;margin-top:6px;color:#166534;">您的取餐號碼為：</div>
+          <div id="pickupNoDisplay" class="ticket-no">--</div>
+          <div id="orderIdDisplay" class="ticket-meta">訂單編號：尚未送單</div>
+          <div id="orderInfoDisplay" class="ticket-meta"></div>
+          <p style="margin-top:14px;font-size:1rem;color:#374151;font-weight:700;">
+            請截圖或記住取餐號碼，至櫃檯結帳與取餐。
+          </p>
         </div>
-        <a href="https://maps.google.com/maps?cid=13307343133421612569" target="_blank" rel="noopener noreferrer" class="btn-block btn-gold" style="margin-bottom: 8px;">🗺️ 開啟 Google 地圖導航</a>
-        <a href="https://search.google.com/local/writereview?placeid=ChIJS04GHoghaDQRGS7UExMurbg" target="_blank" rel="noopener noreferrer" class="btn-block btn-wood">⭐ 留下 Google 評論</a>
-        <div class="pillar-list">
-          <div class="pillar-item"><strong>🥩 手切溫體豬肉：</strong>手工切丁細火燉煮，醬香濃郁不油膩。</div>
-          <div class="pillar-item"><strong>🔥 三工魯排與慢燉：</strong>炸鎖汁、魯入味、泡軟嫩；梅花肉燉煮入味下飯。</div>
-          <div class="pillar-item"><strong>🥬 當日新鮮現做：</strong>限量 9 兩去骨香蔥雞腿、A 級現炒青菜與手路小菜。</div>
-        </div>
+        <button type="button" class="btn-block btn-wood" style="margin-top:16px;" onclick="goStep(1)">🍜 繼續點下一筆</button>
       </div>
     </section>
-
-    <div class="footer-bar">侎薌魯肉飯｜桃園市大園區中正二街37-3號｜0905-568-766</div>
   </main>
-
-  <div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
-    <div class="lightbox-box" onclick="event.stopPropagation()">
-      <img id="lightboxImg" src="" alt="" />
-      <div class="lightbox-foot">
-        <span id="lightboxTitle"></span>
-        <button type="button" class="btn-call" onclick="closeLightbox()">關閉</button>
-      </div>
-    </div>
-  </div>
 
   <div id="toast" class="toast"></div>
 
@@ -321,91 +480,77 @@
       { id: 'combo-c', category: '組合', icon: '🍱', name: 'C餐：燉肉餐', price: 125, badge: '招牌推薦', hot: true, desc: '侎薌魯肉飯 + 荷包蛋 + 馬鈴薯燉肉（內容固定恕不更換）。', driveId: '19NCsZuU2pNGz66WOTidiUSoCY9esX58I' },
       { id: 'combo-d', category: '組合', icon: '🍱', name: 'D餐：雞腿餐', price: 145, badge: '每日限量', hot: false, desc: '侎薌魯肉飯 + 荷包蛋 + 香蔥雞腿（內容固定恕不更換）。', driveId: '1fJWsXOtZl4TIOpAJC3VIET46obxeJbiq' },
       { id: 'combo-e', category: '組合', icon: '🍱', name: 'E餐：魯排餐', price: 125, badge: '招牌推薦', hot: true, desc: '侎薌魯肉飯 + 荷包蛋 + 三工魯排（內容固定恕不更換）。', driveId: '14p-7bqNWwczpFEmgBkOgzrvPO5k4y1Qi' },
-      { id: 'lurou-rice', category: '單點', icon: '🍚', name: '侎薌魯肉飯', price: 45, badge: '鎮店招牌', hot: true, desc: '招牌古早味手切滷肉，嚴選台灣溫體豬肉細火燉煮，香氣濃郁不油膩。', driveId: '1CZ2kk8gpyBDWtJ9XJXCEE0dYZGQn93j8' },
-      { id: 'fried-egg', category: '單點', icon: '🍳', name: '荷包蛋', price: 15, badge: '', hot: false, desc: '金黃焦香現煎荷包蛋，搭配招牌侎薌魯肉飯最對味。', driveId: '1mXKmhoRPBh3FEUijIa1ZXw2JwtmdudxV' },
-      { id: 'stir-veggies', category: '單點', icon: '🥬', name: '炒青菜', price: 55, badge: 'A級嚴選', hot: false, desc: '使用A級當季綠色葉菜現點現炒，清甜爽脆（要加辣椒另外包，無法炒辣）。', driveId: '1PAPGWqUf3KnCQ0-3Kc5JNgzzkhmShPOl' },
-      { id: 'white-rice', category: '單點', icon: '🍚', name: '侎薌白米飯', price: 35, badge: '', hot: false, desc: '粒粒飽滿香甜白米飯，點綴芝麻與脆口小黃瓜。', driveId: '1Z7dz4ruvgxLcb_8X3U_ca43R5W2sgYUk' },
-      { id: 'scallion-chicken', category: '肉品', icon: '🍗', name: '香蔥雞腿', price: 90, badge: '每日限量', hot: false, desc: '去骨雞腿9兩重，溫火蒸煮鎖住肉汁，撒海鹽與特製香蔥醬，鹹香甜層次分明。', driveId: '1q39kfMWbYY7nmril8GRFJRK6uSZUEyjm' },
-      { id: 'potato-stew', category: '肉品', icon: '🥔', name: '馬鈴薯燉肉', price: 70, badge: '回購95%', hot: true, desc: '嚴選梅花肉細火燉煮軟嫩不柴，搭配綿密馬鈴薯入口即化超下飯。', driveId: '16-29CLaeoQpXsbq7t5CESzn5LmRvBLNy' },
-      { id: 'three-step-porkchop', category: '肉品', icon: '🥩', name: '三工魯排', price: 70, badge: '炸・魯・泡', hot: true, desc: '一炸鎖汁、二魯入味、三泡軟嫩，三道匠心工序造就滿滿肉汁與醬香。', driveId: '1jv-WDvc8ebgse9d_WLj-ltkV1YjQ0Pne' },
-      { id: 'braised-platter', category: '小菜', icon: '🍢', name: '魯味拼盤', price: 40, badge: '家鄉味', hot: false, desc: '獨特家鄉味，以豆乾類為主隨機切三款魯味，配魯肉飯不單調。', driveId: '1qzIs2_Vxe-Rlcxt1uKWbQTZ-7Q4_-fXb' },
-      { id: 'shredded-chicken', category: '小菜', icon: '🥗', name: '涼拌手撕雞', price: 60, badge: '清爽開胃', hot: false, desc: '雞柳與雞胸肉黃金比例細緻手撕，家常調味爽口解膩。', driveId: '1Q8RxxrY2pIhw4AVOB5Q68xkPRv_yWXFf' },
-      { id: 'cucumber-salad', category: '小菜', icon: '🥒', name: '涼拌小黃瓜', price: 45, badge: '', hot: false, desc: '嚴選溫室小黃瓜佐黑白芝麻，清脆爽口。', driveId: '1lejh9IJNhhRlO5O1PTbiWL6wWRYaxpOy' },
-      { id: 'preserved-bitter-melon', category: '小菜', icon: '🥬', name: '梅干苦瓜', price: 45, badge: '阿嬤古早味', hot: false, desc: '遵循阿嬤作法保留籽心慢魯出自然甘甜，搭梅干菜燉煮回甘不苦澀。', driveId: '130FFOxqHhc1LGFqbBvGw4XuzH5k-y3Rl' },
+      { id: 'lurou-rice', category: '單點', icon: '🍚', name: '侎薌魯肉飯', price: 45, badge: '鎮店招牌', hot: true, desc: '招牌古早味手切滷肉，嚴選台灣溫體豬肉細火燉煮。', driveId: '1CZ2kk8gpyBDWtJ9XJXCEE0dYZGQn93j8' },
+      { id: 'fried-egg', category: '單點', icon: '🍳', name: '荷包蛋', price: 15, badge: '', hot: false, desc: '金黃焦香現煎荷包蛋，搭配招牌魯肉飯最對味。', driveId: '1mXKmhoRPBh3FEUijIa1ZXw2JwtmdudxV' },
+      { id: 'stir-veggies', category: '單點', icon: '🥬', name: '炒青菜', price: 55, badge: 'A級嚴選', hot: false, desc: '當季綠色葉菜現點現炒，清甜爽脆。', driveId: '1PAPGWqUf3KnCQ0-3Kc5JNgzzkhmShPOl' },
+      { id: 'white-rice', category: '單點', icon: '🍚', name: '侎薌白米飯', price: 35, badge: '', hot: false, desc: '粒粒飽滿香甜白米飯。', driveId: '1Z7dz4ruvgxLcb_8X3U_ca43R5W2sgYUk' },
+      { id: 'scallion-chicken', category: '肉品', icon: '🍗', name: '香蔥雞腿', price: 90, badge: '每日限量', hot: false, desc: '去骨雞腿9兩重，溫火蒸煮鎖住肉汁，佐特製香蔥醬。', driveId: '1q39kfMWbYY7nmril8GRFJRK6uSZUEyjm' },
+      { id: 'potato-stew', category: '肉品', icon: '🥔', name: '馬鈴薯燉肉', price: 70, badge: '回購95%', hot: true, desc: '梅花肉細火燉煮軟嫩不柴，搭配綿密馬鈴薯入口即化。', driveId: '16-29CLaeoQpXsbq7t5CESzn5LmRvBLNy' },
+      { id: 'three-step-porkchop', category: '肉品', icon: '🥩', name: '三工魯排', price: 70, badge: '炸・魯・泡', hot: true, desc: '一炸鎖汁、二魯入味、三泡軟嫩，滿滿肉汁與醬香。', driveId: '1jv-WDvc8ebgse9d_WLj-ltkV1YjQ0Pne' },
+      { id: 'braised-platter', category: '小菜', icon: '🍢', name: '魯味拼盤', price: 40, badge: '家鄉味', hot: false, desc: '以豆乾類為主隨機切三款魯味。', driveId: '1qzIs2_Vxe-Rlcxt1uKWbQTZ-7Q4_-fXb' },
+      { id: 'shredded-chicken', category: '小菜', icon: '🥗', name: '涼拌手撕雞', price: 60, badge: '清爽開胃', hot: false, desc: '雞柳與雞胸肉細緻手撕，家常調味爽口解膩。', driveId: '1Q8RxxrY2pIhw4AVOB5Q68xkPRv_yWXFf' },
+      { id: 'cucumber-salad', category: '小菜', icon: '🥒', name: '涼拌小黃瓜', price: 45, badge: '', hot: false, desc: '溫室小黃瓜佐黑白芝麻，清脆爽口。', driveId: '1lejh9IJNhhRlO5O1PTbiWL6wWRYaxpOy' },
+      { id: 'preserved-bitter-melon', category: '小菜', icon: '🥬', name: '梅干苦瓜', price: 45, badge: '阿嬤古早味', hot: false, desc: '搭梅干菜燉煮回甘不苦澀。', driveId: '130FFOxqHhc1LGFqbBvGw4XuzH5k-y3Rl' },
       { id: 'century-egg-tofu', category: '小菜', icon: '🥢', name: '皮蛋豆腐', price: 40, badge: '', hot: false, desc: '滑嫩豆腐搭配皮蛋、特製醬汁與柴魚片。', driveId: '1M54GmNvq4t-spZqzgJRuatlLhN78rHNF' },
-      { id: 'meatball-radish-soup', category: '湯品', icon: '🍲', name: '貢丸蘿蔔湯', price: 40, badge: '', hot: false, desc: '清甜白蘿蔔高湯搭配彈牙貢丸與芹菜珠提香。', driveId: '1rL9MxQ6wD2TyArczlcZ-1EtU226J-c0B' },
-      { id: 'radish-soup', category: '湯品', icon: '🥣', name: '蘿蔔清湯', price: 35, badge: '', hot: false, desc: '每日熬煮甘甜白蘿蔔清湯，暖胃清爽無負擔。', driveId: '1AWZLpTVRGb52zdUplqv8wwXydxiIEO05' }
+      { id: 'meatball-radish-soup', category: '湯品', icon: '🍲', name: '貢丸蘿蔔湯', price: 40, badge: '', hot: false, desc: '清甜白蘿蔔高湯搭配彈牙貢丸。', driveId: '1rL9MxQ6wD2TyArczlcZ-1EtU226J-c0B' },
+      { id: 'radish-soup', category: '湯品', icon: '🥣', name: '蘿蔔清湯', price: 35, badge: '', hot: false, desc: '每日熬煮甘甜白蘿蔔清湯。', driveId: '1AWZLpTVRGb52zdUplqv8wwXydxiIEO05' }
     ];
 
     let activeCat = '組合';
-    let allPage = 1;
-    const PAGE_SIZE = 6;
     const qtyMap = {};
-    const openDescMap = {};
     let addonVeggie = 0;
     let addonChicken = 0;
 
-    function getImgSrc(id) { return `https://lh3.googleusercontent.com/d/${id}=w600`; }
+    function getImgSrc(id) { return `https://lh3.googleusercontent.com/d/${id}=w800`; }
     function onImgFail(img) {
       const id = img.dataset.id;
       const step = parseInt(img.dataset.step || '0', 10);
-      if (step === 0) { img.dataset.step = '1'; img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w600`; }
+      if (step === 0) { img.dataset.step = '1'; img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w800`; }
       else { img.style.display = 'none'; }
     }
-    function switchMainTab(tabName) {
-      document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
-      const navBtn = document.getElementById('nav-' + tabName);
-      if (navBtn) navBtn.classList.add('active');
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.getElementById('tab-' + tabName).classList.add('active');
+
+    function goStep(step) {
+      document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('step-btn-' + step).classList.add('active');
+      document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('step-' + step).classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function onTableChange() {
-      const table = document.getElementById('tableSelect').value;
-      const isTakeout = (table === '外帶');
-      document.getElementById('nameReqBadge').style.display = isTakeout ? 'inline' : 'none';
-      document.getElementById('phoneReqBadge').style.display = isTakeout ? 'inline' : 'none';
-      document.getElementById('customerHintText').textContent = isTakeout
-        ? '⚠️ 外帶訂單必填：請輸入真實稱呼與 09 開頭 10 碼手機號碼，以便取餐聯繫。'
-        : 'ℹ️ 目前選擇內用桌號，稱呼與手機號碼可免填（選填）。';
-    }
-    function changeAllPage(delta) {
-      const totalPages = Math.ceil(MENU_ITEMS.length / PAGE_SIZE);
-      allPage = Math.min(totalPages, Math.max(1, allPage + delta));
-      renderMenu();
-    }
-    function renderMenu() {
-      const grid = document.getElementById('menuGrid');
-      const pagerEl = document.getElementById('pagerBar');
-      let list = activeCat === 'ALL' ? MENU_ITEMS : MENU_ITEMS.filter(i => i.category === activeCat);
-      if (activeCat === 'ALL') {
-        const totalPages = Math.ceil(list.length / PAGE_SIZE);
-        const start = (allPage - 1) * PAGE_SIZE;
-        list = list.slice(start, start + PAGE_SIZE);
-        pagerEl.innerHTML = `<button type="button" class="pager-btn" onclick="changeAllPage(-1)" ${allPage <= 1 ? 'disabled' : ''}>◀ 上一頁</button><span>第 ${allPage} / ${totalPages} 頁</span><button type="button" class="pager-btn" onclick="changeAllPage(1)" ${allPage >= totalPages ? 'disabled' : ''}>下一頁 ▶</button>`;
-      } else { pagerEl.innerHTML = ''; }
 
-      grid.innerHTML = list.map(item => {
+    function onTableChange() {
+      const isTakeout = document.getElementById('tableSelect').value === '外帶';
+      document.getElementById('nameReq').style.display = isTakeout ? 'inline' : 'none';
+      document.getElementById('phoneReq').style.display = isTakeout ? 'inline' : 'none';
+    }
+
+    function getComboCount() {
+      return MENU_ITEMS.filter(i => i.category === '組合').reduce((s, i) => s + (qtyMap[i.id] || 0), 0);
+    }
+
+    function renderMenu() {
+      const list = activeCat === 'ALL' ? MENU_ITEMS : MENU_ITEMS.filter(i => i.category === activeCat);
+      document.getElementById('menuGrid').innerHTML = list.map(item => {
         const q = qtyMap[item.id] || 0;
         const src = getImgSrc(item.driveId);
         const tag = item.badge ? `<span class="dish-tag ${item.hot ? 'hot' : ''}">${item.badge}</span>` : '';
-        const opened = !!openDescMap[item.id];
         return `
-          <article class="dish-card ${opened ? 'open' : ''}">
+          <article class="dish-card">
             <div>
-              <div class="img-box" onclick="openLightbox('${src}', '${item.name}（$${item.price}）')">
+              <div class="img-box">
                 ${tag}
-                <div class="img-fallback-label"><div style="font-size: 1.5rem; margin-bottom: 3px;">${item.icon}</div><div>${item.name}</div></div>
+                <div class="img-fallback-label"><div style="font-size:2rem;">${item.icon}</div><div>${item.name}</div></div>
                 <img src="${src}" data-id="${item.driveId}" referrerpolicy="no-referrer" onerror="onImgFail(this)" alt="${item.name}" />
               </div>
               <div class="dish-info">
-                <div class="dish-head"><span class="dish-title">${item.name}</span><span class="dish-price">$${item.price}</span></div>
+                <div class="dish-head">
+                  <span class="dish-title">${item.name}</span>
+                  <span class="dish-price">$${item.price}</span>
+                </div>
                 <p class="dish-desc">${item.desc}</p>
-                <button type="button" class="expand-btn" onclick="toggleDesc('${item.id}')">${opened ? '收合 ▲' : '詳情 ▼'}</button>
               </div>
             </div>
             <div class="dish-foot">
-              <span style="font-size: 0.72rem; color: var(--text-muted);">${item.category}</span>
+              <span style="font-size:0.9rem;color:var(--text-muted);font-weight:700;">${item.category}</span>
               <div class="qty-box">
                 <button type="button" class="qty-btn" onclick="updateQty('${item.id}', -1)" ${q <= 0 ? 'disabled' : ''}>−</button>
                 <span class="qty-val">${q}</span>
@@ -415,122 +560,109 @@
           </article>`;
       }).join('');
     }
-    function toggleDesc(id) { openDescMap[id] = !openDescMap[id]; renderMenu(); }
-    function getComboCount() { return MENU_ITEMS.filter(i => i.category === '組合').reduce((s, i) => s + (qtyMap[i.id] || 0), 0); }
+
     function updateQty(id, delta) {
-      document.getElementById('orderSuccessBox').style.display = 'none';
       qtyMap[id] = Math.max(0, (qtyMap[id] || 0) + delta);
       const combos = getComboCount();
       if (addonVeggie > combos) addonVeggie = combos;
       if (addonChicken > combos) addonChicken = combos;
-      renderMenu(); renderCalc();
-      if (delta > 0) showToast('已加入購物車');
+      renderMenu();
+      renderCalc();
+      if (delta > 0) showToast('已加入餐點');
     }
+
     function updateAddon(type, delta) {
       const max = getComboCount();
       if (type === 'v') addonVeggie = Math.min(max, Math.max(0, addonVeggie + delta));
       else addonChicken = Math.min(max, Math.max(0, addonChicken + delta));
       renderCalc();
     }
+
     function renderCalc() {
-      const listEl = document.getElementById('summaryList');
-      const addonEl = document.getElementById('addonSection');
       const selected = MENU_ITEMS.filter(i => (qtyMap[i.id] || 0) > 0);
       let baseSum = 0, totalCount = 0;
 
-      if (selected.length === 0) {
-        listEl.innerHTML = `<div style="color: var(--text-muted); font-size: 0.82rem; padding: 6px 0;">尚未選擇餐點，請先點「🍜 菜單」加入餐點。</div>`;
-      } else {
-        listEl.innerHTML = selected.map(i => {
-          const q = qtyMap[i.id]; totalCount += q; const sub = i.price * q; baseSum += sub;
-          return `<div class="summary-row"><span><strong>${i.name}</strong> × ${q}</span><span>$${sub}</span></div>`;
-        }).join('');
-      }
+      document.getElementById('summaryList').innerHTML = selected.length === 0
+        ? '<div style="padding:10px 0;color:var(--text-muted);font-weight:700;">尚未選擇餐點，請先回到「1. 點餐」。</div>'
+        : selected.map(i => {
+            const q = qtyMap[i.id]; totalCount += q;
+            const sub = i.price * q; baseSum += sub;
+            return `<div class="summary-row"><span>${i.name} × ${q}</span><span>$${sub}</span></div>`;
+          }).join('');
 
       const combos = getComboCount();
-      if (combos > 0) {
-        addonEl.innerHTML = `
-          <div class="addon-panel">
-            <div style="font-weight: 700; color: var(--wood-dark); margin-bottom: 4px;">🎁 組合餐加購（每份組合餐限加購各 1 份，上限 ${combos} 份）</div>
-            <div class="addon-row">
-              <span>組合加購-炒青菜 (+$50)</span>
-              <div class="qty-box">
-                <button type="button" class="qty-btn" onclick="updateAddon('v', -1)" ${addonVeggie <= 0 ? 'disabled' : ''}>−</button>
-                <span class="qty-val">${addonVeggie}</span>
-                <button type="button" class="qty-btn" onclick="updateAddon('v', 1)" ${addonVeggie >= combos ? 'disabled' : ''}>+</button>
-              </div>
+      document.getElementById('addonSection').innerHTML = combos > 0 ? `
+        <div class="addon-panel">
+          <div style="font-weight:800;margin-bottom:6px;">🎁 組合餐加購（上限 ${combos} 份）</div>
+          <div class="addon-row">
+            <span>炒青菜 (+$50)</span>
+            <div class="qty-box">
+              <button type="button" class="qty-btn" onclick="updateAddon('v', -1)" ${addonVeggie <= 0 ? 'disabled' : ''}>−</button>
+              <span class="qty-val">${addonVeggie}</span>
+              <button type="button" class="qty-btn" onclick="updateAddon('v', 1)" ${addonVeggie >= combos ? 'disabled' : ''}>+</button>
             </div>
-            <div class="addon-row">
-              <span>組合加購-手撕雞 (+$55)</span>
-              <div class="qty-box">
-                <button type="button" class="qty-btn" onclick="updateAddon('c', -1)" ${addonChicken <= 0 ? 'disabled' : ''}>−</button>
-                <span class="qty-val">${addonChicken}</span>
-                <button type="button" class="qty-btn" onclick="updateAddon('c', 1)" ${addonChicken >= combos ? 'disabled' : ''}>+</button>
-              </div>
+          </div>
+          <div class="addon-row">
+            <span>手撕雞 (+$55)</span>
+            <div class="qty-box">
+              <button type="button" class="qty-btn" onclick="updateAddon('c', -1)" ${addonChicken <= 0 ? 'disabled' : ''}>−</button>
+              <span class="qty-val">${addonChicken}</span>
+              <button type="button" class="qty-btn" onclick="updateAddon('c', 1)" ${addonChicken >= combos ? 'disabled' : ''}>+</button>
             </div>
-          </div>`;
-      } else { addonVeggie = 0; addonChicken = 0; addonEl.innerHTML = ''; }
+          </div>
+        </div>` : '';
 
       totalCount += addonVeggie + addonChicken;
       const grand = baseSum + addonVeggie * 50 + addonChicken * 55;
-      document.getElementById('cartBadge').textContent = totalCount;
-      document.getElementById('navCartCount').textContent = totalCount;
-      document.getElementById('menuBottomCount').textContent = totalCount;
-      document.getElementById('menuBottomTotal').textContent = grand;
-      document.getElementById('grandTotal').textContent = `$${grand}`;
+      document.getElementById('navCount').textContent = totalCount;
+      document.getElementById('bottomCount').textContent = totalCount;
+      document.getElementById('bottomTotal').textContent = grand;
+      document.getElementById('cartBadge').textContent = totalCount + ' 份';
+      document.getElementById('grandTotal').textContent = '$' + grand;
     }
 
-function validateCustomerInfo(isTakeout, name, phone) {
-  if (isTakeout) {
-    if (!name || name.length < 1) {
-      showToast('外帶請填寫訂購人稱呼');
-      document.getElementById('customerName').focus();
-      return false;
+    function validateCustomerInfo(isTakeout, name, phone) {
+      if (isTakeout) {
+        if (!name || name.length < 1) {
+          showToast('外帶請填寫訂購人稱呼');
+          document.getElementById('customerName').focus();
+          return false;
+        }
+        if (/^[^\u4e00-\u9fa5a-zA-Z]+$/.test(name)) {
+          showToast('請輸入有效的訂購人稱呼（勿填純數字或符號）');
+          document.getElementById('customerName').focus();
+          return false;
+        }
+        if (!/^09\d{8}$/.test(phone)) {
+          showToast('請輸入正確的 10 碼手機號碼（09 開頭）');
+          document.getElementById('customerPhone').focus();
+          return false;
+        }
+      } else if (phone && !/^09\d{8}$/.test(phone)) {
+        showToast('手機號碼格式不正確（需為 09 開頭共 10 碼）');
+        document.getElementById('customerPhone').focus();
+        return false;
+      }
+      return true;
     }
-    if (/^[^\u4e00-\u9fa5a-zA-Z]+$/.test(name)) {
-      showToast('請輸入有效的訂購人稱呼（勿填純數字或符號）');
-      document.getElementById('customerName').focus();
-      return false;
-    }
-    if (!/^09\d{8}$/.test(phone)) {
-      showToast('請輸入正確的 10 碼手機號碼（09 開頭）');
-      document.getElementById('customerPhone').focus();
-      return false;
-    }
-    if (/^09(\d)\1{7}$/.test(phone) || phone === '0912345678') {
-      showToast('請輸入真實可用的手機號碼');
-      document.getElementById('customerPhone').focus();
-      return false;
-    }
-  } else {
-    if (phone && !/^09\d{8}$/.test(phone)) {
-      showToast('手機號碼格式不正確（需為 09 開頭共 10 碼）');
-      document.getElementById('customerPhone').focus();
-      return false;
-    }
-  }
-  return true;
-}
 
     async function submitOrder() {
       const table = document.getElementById('tableSelect').value;
       const rawName = document.getElementById('customerName').value.trim();
       const rawPhone = document.getElementById('customerPhone').value.replace(/[\s-]/g, '');
-      const itemsObj = {}, lines = [];
+      const lines = [];
       let sum = 0;
 
       MENU_ITEMS.forEach(i => {
         const q = qtyMap[i.id] || 0;
-        if (q > 0) { itemsObj[i.name] = q; sum += i.price * q; lines.push(`${i.name} × ${q}`); }
+        if (q > 0) { sum += i.price * q; lines.push(`${i.name} × ${q}`); }
       });
-      if (addonVeggie > 0) { itemsObj['組合加購-炒青菜'] = addonVeggie; sum += addonVeggie * 50; lines.push(`組合加購-炒青菜 × ${addonVeggie}`); }
-      if (addonChicken > 0) { itemsObj['組合加購-手撕雞'] = addonChicken; sum += addonChicken * 55; lines.push(`組合加購-手撕雞 × ${addonChicken}`); }
+      if (addonVeggie > 0) { sum += addonVeggie * 50; lines.push(`組合加購-炒青菜 × ${addonVeggie}`); }
+      if (addonChicken > 0) { sum += addonChicken * 55; lines.push(`組合加購-手撕雞 × ${addonChicken}`); }
 
-      if (lines.length === 0) { showToast('請先選擇餐點再送出'); return; }
+      if (lines.length === 0) { showToast('請先選擇餐點'); goStep(1); return; }
       if (!table) { showToast('請先選擇桌號或外帶'); document.getElementById('tableSelect').focus(); return; }
-
-      const isTakeout = (table === '外帶');
-      if (!validateCustomerInfo(isTakeout, rawName, rawPhone)) return;
+      if (!validateCustomerInfo(table === '外帶', rawName, rawPhone)) return;
 
       const notes = [];
       const egg = document.getElementById('eggSelect').value;
@@ -541,10 +673,9 @@ function validateCustomerInfo(isTakeout, name, phone) {
       if (custom) notes.push(custom);
 
       const payload = {
-        table: table,
+        table,
         customerName: rawName || '內用顧客',
         customerPhone: rawPhone || '',
-        items: itemsObj,
         summary: lines.join('\n'),
         note: notes.length > 0 ? notes.join(' / ') : '無',
         total: sum
@@ -552,7 +683,7 @@ function validateCustomerInfo(isTakeout, name, phone) {
 
       const btn = document.getElementById('submitOrderBtn');
       btn.disabled = true;
-      btn.textContent = '⏳ 訂單傳送中...';
+      btn.textContent = '⏳ 傳送中...';
 
       try {
         await fetch(GAS_URL, {
@@ -562,11 +693,15 @@ function validateCustomerInfo(isTakeout, name, phone) {
           body: JSON.stringify(payload)
         });
 
+        // 等 1 秒讓試算表寫入完成，再抓回取餐號與訂單編號
+        await new Promise(r => setTimeout(r, 1000));
         let ticketNo = '已送單';
+        let orderId = '請依櫃檯叫號';
         try {
           const res = await fetch(`${GAS_URL}?action=latestPickup&table=${encodeURIComponent(table)}`);
           const info = await res.json();
           if (info && info.pickupNo) ticketNo = info.pickupNo;
+          if (info && info.orderId) orderId = info.orderId;
         } catch (e) {}
 
         Object.keys(qtyMap).forEach(k => delete qtyMap[k]);
@@ -574,37 +709,33 @@ function validateCustomerInfo(isTakeout, name, phone) {
         document.getElementById('eggSelect').value = '';
         document.getElementById('sauceSelect').value = '';
         document.getElementById('customNote').value = '';
-        renderMenu(); renderCalc();
+        renderMenu();
+        renderCalc();
 
         document.getElementById('pickupNoDisplay').textContent = ticketNo;
-        document.getElementById('orderSuccessBox').style.display = 'block';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast('✅ 訂單已送出！');
+        document.getElementById('orderIdDisplay').textContent = '訂單編號：' + orderId;
+        document.getElementById('orderInfoDisplay').textContent = `${table}｜$${sum}`;
+        goStep(3);
       } catch (err) {
-        showToast('❌ 送單失敗，請檢查網路或直接洽詢櫃檯');
+        showToast('❌ 送單失敗，請洽詢櫃檯');
       } finally {
         btn.disabled = false;
         btn.textContent = '🚀 確認送出訂單';
       }
     }
 
-    function clearCart() {
-      Object.keys(qtyMap).forEach(k => delete qtyMap[k]);
-      addonVeggie = 0; addonChicken = 0;
-      renderMenu(); renderCalc();
-      showToast('已清空餐點');
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
     }
-    function copyPhone() { if (navigator.clipboard) navigator.clipboard.writeText('0905-568-766').then(() => showToast('已複製電話：0905-568-766')); }
-    function openLightbox(src, title) { document.getElementById('lightboxImg').src = src; document.getElementById('lightboxTitle').textContent = title; document.getElementById('lightbox').classList.add('open'); }
-    function closeLightbox(e) { if (!e || e.target.id === 'lightbox') document.getElementById('lightbox').classList.remove('open'); }
-    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
 
     document.querySelectorAll('.cat-btn').forEach(b => {
       b.addEventListener('click', () => {
         document.querySelectorAll('.cat-btn').forEach(x => x.classList.remove('active'));
         b.classList.add('active');
         activeCat = b.dataset.cat;
-        allPage = 1;
         renderMenu();
       });
     });
